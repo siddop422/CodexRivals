@@ -153,14 +153,14 @@ $new = @'
 $game = Replace-Exact -Text $game -Old $old -New $new -Label 'restore menu camera on match end'
 
 $old = @'
-		menu_camera.position = Vector3(0, 16, 30)
-		menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
-		arena_root.add_child(menu_camera)
+	menu_camera.position = Vector3(0, 16, 30)
+	menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
+	arena_root.add_child(menu_camera)
 '@
 $new = @'
-		menu_camera.position = Vector3(0, 16, 30)
-		arena_root.add_child(menu_camera)
-		menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
+	menu_camera.position = Vector3(0, 16, 30)
+	arena_root.add_child(menu_camera)
+	menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
 '@
 $game = Replace-Exact -Text $game -Old $old -New $new -Label 'aim menu camera after adding it to the scene tree'
 
