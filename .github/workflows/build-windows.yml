@@ -24,8 +24,10 @@ jobs:
           cat CodexRivals-Source.tar.gz.b64.0* | base64 --decode > CodexRivals-Source.tar.gz
           mkdir -p source
           tar -xzf CodexRivals-Source.tar.gz -C source
+          pwsh -NoProfile -File Apply-Stability-Fixes.ps1 -ProjectPath source/CodexRivals
           test -f source/CodexRivals/project.godot
           test -f source/CodexRivals/scripts/game.gd
+          test -f source/CodexRivals/tests/smoke_test.gd
 
       - name: Install Godot 4.7.2 and Windows export templates
         shell: bash
@@ -43,6 +45,11 @@ jobs:
       - name: Import and validate project
         working-directory: source/CodexRivals
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path . --import
+
+
+      - name: Run startup, gameplay and pause smoke tests
+        working-directory: source/CodexRivals
+        run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script res://tests/smoke_test.gd
 
       - name: Export Windows x64 executable
         working-directory: source/CodexRivals
@@ -70,7 +77,7 @@ jobs:
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexRivals-v0.1.0-Windows-x64
+          name: CodexRivals-v0.1.1-Windows-x64
           path: |
             dist/CodexRivals.exe
             dist/CodexRivals-Windows-Portable.zip
@@ -78,17 +85,25 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Create GitHub Release v0.1.0 with all downloads
+      - name: Create GitHub Release v0.1.1 with all downloads
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
+          tag_name: v0.1.1
           target_commitish: ${{ github.sha }}
-          name: Codex Rivals v0.1.0
+          name: Codex Rivals v0.1.1
           body: |
-            # Codex Rivals v0.1.0
+            # Codex Rivals v0.1.1 — Stability Fixes
 
-            First Windows playable prototype of Codex Rivals, an original 3D arena shooter.
+            This update addresses the first-build startup and pause-menu problems.
+
+            ## Fixes
+            - Fixed the team spawn shields intersecting the first-person spawn camera.
+            - Explicitly activates the player camera after deployment and the menu camera on exit.
+            - Keeps Escape input and menu callbacks responsive while paused, without advancing the match clock or fighter simulation.
+            - Fixed the pause-settings return navigation.
+            - Reduced repeated AI target searches while preserving smooth movement.
+            - Added automated headless tests for startup, camera activation, spawn placement, pause/resume, settings navigation and exit.
 
             ## Downloads
             - **CodexRivals.exe** — standalone Windows x64 executable.
@@ -102,7 +117,7 @@ jobs:
             - Sprint, jump, momentum-based slide, ADS, recoil, weapon switching and reloads.
             - HUD, menus, pause screen and graphics settings.
 
-            This is an early offline prototype. Online matchmaking, ranked progression, parties and hero abilities are not included yet.
+            This remains an offline prototype. Online matchmaking, ranked progression, parties and hero abilities are not implemented yet.
           files: |
             dist/CodexRivals.exe
             dist/CodexRivals-Windows-Portable.zip

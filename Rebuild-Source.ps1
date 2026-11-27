@@ -19,4 +19,11 @@ tar -xzf $archive -C $PSScriptRoot
 if (-not (Test-Path (Join-Path $projectRoot 'project.godot'))) {
     throw 'The source archive was unpacked, but project.godot was not found.'
 }
-Write-Host "Source restored to: $projectRoot" -ForegroundColor Green
+
+$patchScript = Join-Path $PSScriptRoot 'Apply-Stability-Fixes.ps1'
+if (-not (Test-Path -LiteralPath $patchScript)) {
+    throw "Stability patch script was not found: $patchScript"
+}
+& $patchScript -ProjectPath $projectRoot
+
+Write-Host "Source restored and stability fixes applied to: $projectRoot" -ForegroundColor Green
