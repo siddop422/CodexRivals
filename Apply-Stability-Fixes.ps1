@@ -17,11 +17,11 @@ function Replace-Exact {
         [string]$Label
     )
 
-    if ($Text.Contains($New)) { return $Text }
-    if (-not $Text.Contains($Old)) {
-        throw "Could not apply stability patch '$Label': expected source text was not found."
+    if ($Text.Contains($Old)) {
+        return $Text.Replace($Old, $New)
     }
-    return $Text.Replace($Old, $New)
+    if ($Text.Contains($New)) { return $Text }
+    throw "Could not apply stability patch '$Label': expected source text was not found."
 }
 
 $game = [IO.File]::ReadAllText($GamePath).Replace(([char]13).ToString() + ([char]10).ToString(), ([char]10).ToString())
