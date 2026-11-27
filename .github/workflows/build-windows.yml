@@ -1,0 +1,78 @@
+name: Build Codex Rivals for Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reassemble and unpack game source
+        run: |
+          set -euo pipefail
+          cat CodexRivals-Source.tar.gz.b64.0* | base64 --decode > CodexRivals-Source.tar.gz
+          mkdir -p source
+          tar -xzf CodexRivals-Source.tar.gz -C source
+          test -f source/CodexRivals/project.godot
+          test -f source/CodexRivals/scripts/game.gd
+
+      - name: Install Godot 4.7.2 and Windows export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BASE="https://godot-releases.nbg1.your-objectstorage.com/4.7.2-stable"
+          curl -fsSL "$GODOT_BASE/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          curl -fsSL "$GODOT_BASE/Godot_v4.7.2-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable" /tmp/godot-templates
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Import and validate project
+        working-directory: source/CodexRivals
+        run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path . --import
+
+      - name: Export Windows x64 executable
+        working-directory: source/CodexRivals
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CodexRivals.exe
+          test -s build/CodexRivals.exe
+
+      - name: Package portable Windows build
+        working-directory: source/CodexRivals
+        run: |
+          set -euo pipefail
+          mkdir -p ../../dist/CodexRivals
+          cp build/CodexRivals.exe START_CodexRivals.bat README.md ../../dist/CodexRivals/
+          cd ../../dist
+          zip -qr CodexRivals-Windows-x64.zip CodexRivals
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodexRivals-Windows-x64
+          path: dist/CodexRivals-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/CodexRivals-Windows-x64.zip
+          generate_release_notes: true
