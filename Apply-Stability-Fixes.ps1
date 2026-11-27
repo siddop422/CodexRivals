@@ -152,6 +152,18 @@ $new = @'
 '@
 $game = Replace-Exact -Text $game -Old $old -New $new -Label 'restore menu camera on match end'
 
+$old = @'
+		menu_camera.position = Vector3(0, 16, 30)
+		menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
+		arena_root.add_child(menu_camera)
+'@
+$new = @'
+		menu_camera.position = Vector3(0, 16, 30)
+		arena_root.add_child(menu_camera)
+		menu_camera.look_at(Vector3(0, 2, 0), Vector3.UP)
+'@
+$game = Replace-Exact -Text $game -Old $old -New $new -Label 'aim menu camera after adding it to the scene tree'
+
 [IO.File]::WriteAllText($GamePath, $game, [Text.UTF8Encoding]::new($false))
 
 $fighter = [IO.File]::ReadAllText($FighterPath).Replace(([char]13).ToString() + ([char]10).ToString(), ([char]10).ToString())
@@ -179,6 +191,22 @@ $new = @'
 	var target: ArenaFighter = bot_cached_target
 '@
 $fighter = Replace-Exact -Text $fighter -Old $old -New $new -Label 'throttle bot target scans'
+$old = @'
+	var weapon := WEAPONS[current_weapon]
+'@
+$new = @'
+	var weapon: Dictionary = WEAPONS[current_weapon]
+'@
+$fighter = Replace-Exact -Text $fighter -Old $old -New $new -Label 'explicit weapon dictionary type'
+
+$old = @'
+			var missing := int(WEAPONS[current_weapon].mag) - ammo[current_weapon]
+'@
+$new = @'
+			var missing: int = int(WEAPONS[current_weapon].mag) - ammo[current_weapon]
+'@
+$fighter = Replace-Exact -Text $fighter -Old $old -New $new -Label 'explicit reload count type'
+
 [IO.File]::WriteAllText($FighterPath, $fighter, [Text.UTF8Encoding]::new($false))
 
 New-Item -ItemType Directory -Path (Split-Path -Parent $TestPath) -Force | Out-Null
