@@ -3,7 +3,6 @@ name: Build Codex Rivals for Windows
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -53,26 +52,61 @@ jobs:
           /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CodexRivals.exe
           test -s build/CodexRivals.exe
 
-      - name: Package portable Windows build
+      - name: Package all three release downloads
         working-directory: source/CodexRivals
         run: |
           set -euo pipefail
           mkdir -p ../../dist/CodexRivals
+          cp build/CodexRivals.exe ../../dist/CodexRivals.exe
           cp build/CodexRivals.exe START_CodexRivals.bat README.md ../../dist/CodexRivals/
           cd ../../dist
-          zip -qr CodexRivals-Windows-x64.zip CodexRivals
+          zip -qr CodexRivals-Windows-Portable.zip CodexRivals
+          cd ..
+          zip -qr dist/CodexRivals-Source.zip source/CodexRivals
+          test -s dist/CodexRivals.exe
+          test -s dist/CodexRivals-Windows-Portable.zip
+          test -s dist/CodexRivals-Source.zip
 
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexRivals-Windows-x64
-          path: dist/CodexRivals-Windows-x64.zip
+          name: CodexRivals-v0.1.0-Windows-x64
+          path: |
+            dist/CodexRivals.exe
+            dist/CodexRivals-Windows-Portable.zip
+            dist/CodexRivals-Source.zip
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
 
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Create GitHub Release v0.1.0 with all downloads
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/CodexRivals-Windows-x64.zip
-          generate_release_notes: true
+          tag_name: v0.1.0
+          target_commitish: ${{ github.sha }}
+          name: Codex Rivals v0.1.0
+          body: |
+            # Codex Rivals v0.1.0
+
+            First Windows playable prototype of Codex Rivals, an original 3D arena shooter.
+
+            ## Downloads
+            - **CodexRivals.exe** — standalone Windows x64 executable.
+            - **CodexRivals-Windows-Portable.zip** — portable folder with EXE, launcher and README.
+            - **CodexRivals-Source.zip** — complete Godot source project with scenes, scripts and settings.
+
+            ## Included
+            - Offline 3v3 bot skirmish and free-for-all.
+            - Original 3D arena geometry, operative and weapon models.
+            - Runtime-generated albedo textures and normal maps.
+            - Sprint, jump, momentum-based slide, ADS, recoil, weapon switching and reloads.
+            - HUD, menus, pause screen and graphics settings.
+
+            This is an early offline prototype. Online matchmaking, ranked progression, parties and hero abilities are not included yet.
+          files: |
+            dist/CodexRivals.exe
+            dist/CodexRivals-Windows-Portable.zip
+            dist/CodexRivals-Source.zip
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
