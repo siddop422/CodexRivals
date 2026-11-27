@@ -25,6 +25,7 @@ jobs:
           mkdir -p source
           tar -xzf CodexRivals-Source.tar.gz -C source
           pwsh -NoProfile -File Apply-Stability-Fixes.ps1 -ProjectPath source/CodexRivals
+          python Apply-Gameplay-Upgrade.py source/CodexRivals
           test -f source/CodexRivals/project.godot
           test -f source/CodexRivals/scripts/game.gd
           test -f source/CodexRivals/tests/smoke_test.gd
@@ -47,7 +48,7 @@ jobs:
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path . --import
 
 
-      - name: Run startup, gameplay and pause smoke tests
+      - name: Run combat, model, startup and pause regression tests
         working-directory: source/CodexRivals
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script res://tests/smoke_test.gd
 
@@ -77,7 +78,7 @@ jobs:
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexRivals-v0.1.1-Windows-x64
+          name: CodexRivals-v0.1.2-Windows-x64
           path: |
             dist/CodexRivals.exe
             dist/CodexRivals-Windows-Portable.zip
@@ -85,25 +86,31 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Create GitHub Release v0.1.1 with all downloads
+      - name: Create GitHub Release v0.1.2 with all downloads
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.1
+          tag_name: v0.1.2
           target_commitish: ${{ github.sha }}
-          name: Codex Rivals v0.1.1
+          name: Codex Rivals v0.1.2
           body: |
-            # Codex Rivals v0.1.1 — Stability Fixes
+            # Codex Rivals v0.1.2 — Casual Combat & 3D Model Update
 
-            This update addresses the first-build startup and pause-menu problems.
+            ## More forgiving combat
+            - Player health increased to 190; friendly 3v3 bots have 178 health and enemy bots have 150.
+            - AI bot damage is reduced, shots are less accurate and fire cadence is slower.
+            - Enemy bots spread target pressure across the team instead of dogpiling one player.
+            - Health starts regenerating sooner and faster; new spawns receive temporary protection.
 
-            ## Fixes
-            - Fixed the team spawn shields intersecting the first-person spawn camera.
-            - Explicitly activates the player camera after deployment and the menu camera on exit.
-            - Keeps Escape input and menu callbacks responsive while paused, without advancing the match clock or fighter simulation.
-            - Fixed the pause-settings return navigation.
-            - Reduced repeated AI target searches while preserving smooth movement.
-            - Added automated headless tests for startup, camera activation, spawn placement, pause/resume, settings navigation and exit.
+            ## 3D presentation
+            - Rotating, fully armed operative showcase on the main menu.
+            - Arsenal preview changes the weapon shown on the 3D operative.
+            - Friendly and enemy AI operatives now carry visible third-person weapon models.
+            - Added geometric armor, helmet communications gear, backpack radio, magazine pouches, guards, gloves and extra rifle/shotgun/DMR parts.
+            - All models are built from lightweight procedural meshes; no external asset downloads.
+
+            ## Validation
+            - Automated headless checks cover combat balance, bot target distribution, operative/weapon model creation, startup camera, pause/resume and exit.
 
             ## Downloads
             - **CodexRivals.exe** — standalone Windows x64 executable.

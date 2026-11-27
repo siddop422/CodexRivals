@@ -26,4 +26,23 @@ if (-not (Test-Path -LiteralPath $patchScript)) {
 }
 & $patchScript -ProjectPath $projectRoot
 
-Write-Host "Source restored and stability fixes applied to: $projectRoot" -ForegroundColor Green
+$gamePatchScript = Join-Path $PSScriptRoot 'Apply-Gameplay-Upgrade.py'
+if (-not (Test-Path -LiteralPath $gamePatchScript)) {
+    throw "Gameplay/model patch script was not found: $gamePatchScript"
+}
+
+$pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+if ($pythonCommand) {
+    & $pythonCommand.Source $gamePatchScript $projectRoot
+} else {
+    $pyCommand = Get-Command py -ErrorAction SilentlyContinue
+    if (-not $pyCommand) {
+        throw 'Python 3 is required to apply the gameplay/model update. Install Python 3 or use the already-patched v0.1.2 source ZIP.'
+    }
+    & $pyCommand.Source -3 $gamePatchScript $projectRoot
+}
+if ($LASTEXITCODE -ne 0) {
+    throw "Gameplay/model patch failed with exit code $LASTEXITCODE"
+}
+
+Write-Host "Source restored with v0.1.1 stability and v0.1.2 combat/model fixes: $projectRoot" -ForegroundColor Green

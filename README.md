@@ -2,15 +2,17 @@
 
 An original, movement-focused 3D arena shooter made with Godot 4.7.2 and the OpenGL Compatibility renderer.
 
-**Current release: [0.1.1 — Stability Fixes](https://github.com/siddop422/CodexRivals/releases/tag/v0.1.1).** This is an original game inspired by the movement and weapon feel of arena shooters. It is not a one-to-one recreation of Roblox Rivals, and it does not use that game's proprietary source, maps, characters, models, sounds, or branding.
+**Current release: [0.1.2 — Casual Combat & 3D Model Update](https://github.com/siddop422/CodexRivals/releases/tag/v0.1.2).** This is an original game inspired by the movement and weapon feel of arena shooters. It is not a one-to-one recreation of Roblox Rivals, and it does not use that game's proprietary source, maps, characters, models, sounds, or branding.
 
-## Stability fixes in 0.1.1
+## v0.1.2 combat and 3D model update
 
-- Spawn shields no longer cover the first-person spawn camera.
-- The player camera is explicitly activated on deployment; the menu camera is restored on exit.
-- Pause now freezes fighters and match time without blocking Escape or menu input.
-- Pause settings have a working return path, and the results screen can be exited with Escape.
-- Bot target scans are throttled to reduce repeated CPU work.
+- More forgiving 3v3 combat: 190 player health, 178 health for friendly AI, and 150 health for enemy AI.
+- Bot shots deal less damage, spread wider, and fire more slowly; opponents distribute target pressure across different teammates.
+- Health regenerates sooner and faster, and new spawns have temporary protection.
+- The main menu now has a rotating, armed 3D operative showcase; the Arsenal preview changes when you select a weapon.
+- AI teammates and enemies carry visible third-person weapon models.
+- Operative models now include layered armor, headset modules, a radio pack, magazine pouches, guards and gloves. The AR, shotgun and DMR have additional modeled parts.
+- All additions are lightweight procedural meshes. No downloaded models or extra asset dependencies.
 
 ## Features in this build
 
@@ -28,7 +30,7 @@ An original, movement-focused 3D arena shooter made with Godot 4.7.2 and the Ope
 
 ## Get the Windows build
 
-Open the [v0.1.1 release](https://github.com/siddop422/CodexRivals/releases/tag/v0.1.1), download `CodexRivals.exe` or `CodexRivals-Windows-Portable.zip`, extract the ZIP if you chose it, then run `CodexRivals.exe`.
+Open the [v0.1.2 release](https://github.com/siddop422/CodexRivals/releases/tag/v0.1.2), download `CodexRivals.exe` or `CodexRivals-Windows-Portable.zip`, extract the ZIP if you chose it, then run `CodexRivals.exe`.
 
 ## Rebuild the source archive
 
@@ -43,7 +45,7 @@ The compressed source archive is stored as four numbered Base64 text parts so it
 powershell -ExecutionPolicy Bypass -File .\Rebuild-Source.ps1
 ```
 
-The script recreates `CodexRivals-Source.tar.gz`, extracts the Godot project to `CodexRivals\`, and applies the v0.1.1 stability fixes automatically.
+The script recreates `CodexRivals-Source.tar.gz`, extracts the Godot project to `CodexRivals\`, and applies the v0.1.2 stability fixes automatically.
 
 ## Run from source
 
